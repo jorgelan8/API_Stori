@@ -243,6 +243,7 @@ Ver `env.example` para todas las variables disponibles.
 - [X] **Pruebas de Stress**: Swagger/OpenAPI para documentación interactiva
 - [X] **Pruebas de Performance**: Swagger/OpenAPI para documentación interactiva
 - [ ] **Base de datos**: Guardado permanente de las transacciones
+- [ ] **Autenticación/Autorización**: Agregar modulo de identidad y autorización a la API
 - [ ] **CI/CD**: Integración continua con pruebas automáticas
 - [ ] **Usar Secrets**: Cambiar las variables de entorno por secrets
 - [ ] **Monitoreo**: Mejorar de logging, monitoreo y control de errores
