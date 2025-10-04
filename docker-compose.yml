@@ -1,6 +1,32 @@
 version: '3.8'
 
 services:
+  # MySQL Database Service
+  mysql:
+    image: mysql:8.0
+    container_name: api-stori-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-api_stori}
+      MYSQL_USER: ${DB_USER:-api_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-rootpassword}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-rootpassword}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - api-stori-network
+    command: --default-authentication-plugin=mysql_native_password
+
+  # API Service
   jps-api-stori:
     build: 
       context: .
@@ -12,10 +38,23 @@ services:
     environment:
       - PORT=8080
       - HOST=0.0.0.0
+      # Database Configuration
+      - DB_TYPE=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=${DB_NAME:-api_stori}
+      - DB_USER=${DB_USER:-api_user}
+      - DB_PASSWORD=${DB_PASSWORD:-rootpassword}
+      - DB_CHARSET=utf8mb4
+      - DB_MAX_CONNS=10
+      - DB_MAX_IDLE=5
     volumes:
       # Mount example CSV for easy testing
       - ./examples:/app/examples:ro
     restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/v1/health"]
       interval: 30s
@@ -24,6 +63,10 @@ services:
       start_period: 40s
     networks:
       - api-stori-network
+
+volumes:
+  mysql_data:
+    driver: local
 
 networks:
   api-stori-network:
