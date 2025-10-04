@@ -15,9 +15,10 @@ func LoadConfig() *Config {
 	loadEnvFile()
 
 	return &Config{
-		App:    loadAppConfig(),
-		Email:  loadEmailConfig(),
-		Report: loadReportConfig(),
+		App:      loadAppConfig(),
+		Email:    loadEmailConfig(),
+		Report:   loadReportConfig(),
+		Database: loadDatabaseConfig(),
 	}
 }
 
@@ -39,9 +40,10 @@ func loadEnvFile() {
 
 // Config contiene toda la configuración de la aplicación
 type Config struct {
-	App    AppConfig
-	Email  EmailConfig
-	Report ReportConfig
+	App      AppConfig
+	Email    EmailConfig
+	Report   ReportConfig
+	Database DatabaseConfig
 }
 
 // AppConfig configuración de la aplicación
