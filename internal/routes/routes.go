@@ -4,6 +4,8 @@ import (
 	"api-stori/internal/config"
 	"api-stori/internal/handlers"
 	"api-stori/internal/services"
+	"context"
+	"log"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -15,13 +17,28 @@ func SetupRoutes(router *mux.Router) {
 
 // SetupRoutes configura todas las rutas de la API
 func SetupRoutesConfigDetail(router *mux.Router, allowSendEmail bool) {
-	// Crear instancias de servicios
-	mockDB := services.NewMockDatabase()
-	migrationService := services.NewMigrationService(mockDB)
-	usersService := services.NewUsersService(mockDB)
-
 	// Cargar configuración desde variables de entorno
 	appConfig := config.LoadConfig()
+
+	// Crear factory de servicios
+	serviceFactory, err := services.NewServiceFactory(&appConfig.Database)
+	if err != nil {
+		log.Fatalf("Failed to create service factory: %v", err)
+	}
+
+	// Crear contexto
+	ctx := context.Background()
+
+	// Crear instancias de servicios usando el factory
+	migrationService, err := serviceFactory.CreateMigrationService(ctx)
+	if err != nil {
+		log.Fatalf("Failed to create migration service: %v", err)
+	}
+
+	usersService, err := serviceFactory.CreateUsersService(ctx)
+	if err != nil {
+		log.Fatalf("Failed to create users service: %v", err)
+	}
 
 	// Configurar servicio de reportes
 	reportService := services.NewReportService(appConfig.ToReportConfig())
