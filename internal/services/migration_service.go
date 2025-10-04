@@ -2,6 +2,8 @@ package services
 
 import (
 	"api-stori/internal/models"
+	"api-stori/internal/repositories"
+	"context"
 	"encoding/csv"
 	"fmt"
 	"io"
@@ -11,12 +13,12 @@ import (
 
 // MigrationService maneja la migración de datos desde archivos CSV
 type MigrationService struct {
-	database      *MockDatabase
-	reportService *ReportService
+	transactionRepo repositories.TransactionRepository
+	reportService   *ReportService
 }
 
 // NewMigrationService crea una nueva instancia de MigrationService
-func NewMigrationService(database *MockDatabase) *MigrationService {
+func NewMigrationService(transactionRepo repositories.TransactionRepository) *MigrationService {
 	// Crear ReportService por defecto (solo logs, modo mock)
 	defaultConfig := &models.ReportConfig{
 		Channels: []models.ReportChannel{models.LogChannel},
@@ -27,8 +29,8 @@ func NewMigrationService(database *MockDatabase) *MigrationService {
 	defaultReportService := NewReportServiceWithMockMode(defaultConfig)
 
 	return &MigrationService{
-		database:      database,
-		reportService: defaultReportService,
+		transactionRepo: transactionRepo,
+		reportService:   defaultReportService,
 	}
 }
 
@@ -136,8 +138,9 @@ func (ms *MigrationService) ProcessCSV(reader io.Reader) (*MigrationStats, error
 			continue
 		}
 
-		// Guardar en la base de datos mock
-		savedTransaction, err := ms.database.SaveTransaction(transaction)
+		// Guardar en la base de datos usando el repositorio
+		ctx := context.Background()
+		savedTransaction, err := ms.transactionRepo.Save(ctx, &transaction)
 		if err != nil {
 			stats.UpdateError(lineNumber, err)
 			fmt.Printf("Error saving transaction at line %d: %v\n", lineNumber, err)
@@ -145,7 +148,7 @@ func (ms *MigrationService) ProcessCSV(reader io.Reader) (*MigrationStats, error
 		}
 
 		// Actualizar estadísticas en línea (NO almacenar en memoria)
-		stats.UpdateSuccess(savedTransaction)
+		stats.UpdateSuccess(*savedTransaction)
 	}
 
 	// Calcular tiempo de procesamiento real

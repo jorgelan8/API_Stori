@@ -2,25 +2,31 @@ package services
 
 import (
 	"api-stori/internal/models"
+	"api-stori/internal/repositories"
+	"context"
 	"time"
 )
 
 // UsersService maneja las operaciones de negocio relacionadas con usuarios
 type UsersService struct {
-	database *MockDatabase
+	transactionRepo repositories.TransactionRepository
 }
 
 // NewUsersService crea una nueva instancia de UsersService
-func NewUsersService(database *MockDatabase) *UsersService {
+func NewUsersService(transactionRepo repositories.TransactionRepository) *UsersService {
 	return &UsersService{
-		database: database,
+		transactionRepo: transactionRepo,
 	}
 }
 
 // GetUserBalance obtiene el balance de un usuario con filtros opcionales de fecha
 func (us *UsersService) GetUserBalance(userID int, fromDate, toDate *time.Time) (*models.BalanceInfo, error) {
 	// Obtener transacciones del usuario (con filtro de fechas si se especifica)
-	userTransactions := us.database.GetTransactionsByUserIDWithDateRange(userID, fromDate, toDate)
+	ctx := context.Background()
+	userTransactions, err := us.transactionRepo.GetByUserIDWithDateRange(ctx, userID, fromDate, toDate)
+	if err != nil {
+		return nil, err
+	}
 
 	// Si no hay transacciones, el usuario no existe
 	if len(userTransactions) == 0 {
