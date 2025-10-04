@@ -12,6 +12,9 @@ API RESTful en Go para migración de transacciones y consulta de balance de usua
 - **Suite de pruebas** completa (unitarias, integración, carga, rendimiento)
 - **Configuración flexible** mediante variables de entorno
 - **Docker** para despliegue y desarrollo
+- **Base de datos flexible** (Mock o MySQL)
+- **Arquitectura SOLID** con interfaces y factory patterns
+- **Scripts de utilidad** para gestión de Docker
 
 
 ## 📋 Endpoints de la API
@@ -104,28 +107,39 @@ curl -s "http://localhost:8080/api/v1/users/1001/balance"
 ### Usar el API con Docker (Comandos para MacOS)
 #### (requiere estar instalado Docker) (Descargalo [aquí][UrlDocker]) 
 
-##### Abre una terminal y ejecuta los siguientes comandos
-- Configurar variables de entorno
-  - Editar el archivo docker.env.development, con sus datos
-  - Indispensable para comprobar el envío de email con el Summary Report en el endpoint migrate
+##### Opción 1: Con MySQL Database (Recomendado)
 ```bash
 # Cambiar al directorio del repositorio clonado por default el directorio es API_Stori
 cd API_Stori
 
-nano docker.env.development
+# Crear archivo .env con configuración de base de datos
+cp docker.env.production .env
 
-# El archivo traer valores por defecto, pero vencen proximamente
+# Editar configuración si es necesario
+nano .env
+
+# Construir y ejecutar contenedores (API + MySQL)
+docker-compose up --build
+
+# O usar el script de utilidades
+./scripts/docker-utils.sh start
 ```
 
-- Construir y ejecutar contenedor
+##### Opción 2: Solo API con Mock Database (Testing)
 ```bash
+# Usar configuración de testing
+docker-compose -f docker-compose.test.yml up --build
+```
+
+##### Opción 3: Configuración Legacy (Solo API)
+```bash
+# Editar el archivo docker.env.development con tus datos
+nano docker.env.development
+
+# Construir y ejecutar contenedor
 docker-compose up
 ```
 
-- si lo prefiere puede usar este script (dar permiso de ejecución chmod +x start.sh)
-```bash
-./start.sh
-```
 *** Listo el ya puedes hacer request hacia el API en el Contenedor ***
 
 
@@ -236,6 +250,85 @@ Ver `env.example` para todas las variables disponibles.
 - [Documentación Endpoint /users/{user_id}/balance][EPBalance]
 - [Documentación pruebas de stress][LoadTest]
 - [Documentacion pruebas de performance][PerfTest]
+- [Documentación Docker][DockerDoc]
+- [Decisión de Arquitectura de Base de Datos][DBDecision]
+
+
+## 🐳 Docker Avanzado
+
+### Scripts de Utilidad
+
+El proyecto incluye varios scripts de utilidades para facilitar el desarrollo y testing:
+
+#### Docker Management
+```bash
+# Ver todas las opciones disponibles
+./scripts/docker-utils.sh help
+
+# Comandos más útiles
+./scripts/docker-utils.sh start      # Iniciar servicios
+./scripts/docker-utils.sh stop       # Parar servicios
+./scripts/docker-utils.sh logs       # Ver logs
+./scripts/docker-utils.sh health     # Verificar salud
+./scripts/docker-utils.sh backup     # Crear backup de BD
+./scripts/docker-utils.sh test       # Ejecutar tests
+```
+
+#### Environment Setup
+```bash
+# Configurar entorno automáticamente
+./scripts/setup_env.sh development   # Desarrollo con Mock DB
+./scripts/setup_env.sh production    # Producción con MySQL
+./scripts/setup_env.sh testing       # Testing con Mock DB
+./scripts/setup_env.sh mysql         # Desarrollo con MySQL
+./scripts/setup_env.sh docker        # Configuración para Docker
+```
+
+#### Testing
+```bash
+# Ejecutar tests con diferentes configuraciones
+./scripts/test_with_mock.sh          # Tests con Mock Database
+./scripts/test_with_mysql.sh         # Tests con MySQL Database
+```
+
+#### Configuration Validation
+```bash
+# Validar configuración
+./scripts/validate_config.sh --all        # Validar toda la configuración
+./scripts/validate_config.sh --database   # Solo base de datos
+./scripts/validate_config.sh --email      # Solo email
+./scripts/validate_config.sh --app        # Solo aplicación
+./scripts/validate_config.sh --test       # Solo testing
+```
+
+### Configuraciones Disponibles
+
+| **Archivo** | **Descripción** | **Base de Datos** |
+|-------------|-----------------|-------------------|
+| `docker-compose.yml` | Producción con MySQL | MySQL 8.0 |
+| `docker-compose.test.yml` | Testing con Mock | Mock (memoria) |
+| `docker.env.production` | Variables de producción | MySQL |
+| `docker.env.testing` | Variables de testing | Mock |
+
+### Conectar a MySQL
+
+```bash
+# Desde el host
+mysql -h localhost -P 3306 -u api_user -p api_stori
+
+# Desde dentro del contenedor
+docker exec -it api-stori-mysql mysql -u api_user -p api_stori
+```
+
+### Backup y Restauración
+
+```bash
+# Crear backup
+./scripts/docker-utils.sh backup
+
+# Restaurar backup
+./scripts/docker-utils.sh restore backup_20250126_143022.sql
+```
 
 
 ## 🎯 Próximos Pasos
@@ -269,6 +362,8 @@ Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) par
 [EPBalance]:api/docs/balance_endpoints.md "Endpoint users/{user_id}/balance"
 [LoadTest]:tests/load/load_test.md "Load Test"
 [PerfTest]:tests/performance/performance_test.md "Performance Test"
+[DockerDoc]:DOCKER.md "Docker Documentation"
+[DBDecision]:docs/DATABASE_DECISION.md "Database Architecture Decision"
 
 
 

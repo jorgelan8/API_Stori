@@ -4,6 +4,33 @@ Todas las versiones notables de este proyecto se documentarán en este archivo.
 
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), y este proyecto adhiere al [Versionado Semántico (SemVer)](https://semver.org/lang/es/).
 
+## [1.2.0] - 2025-09-26
+
+### Añadido (Added)
+- Se implementó **abstracción de base de datos** con soporte para Mock y MySQL.
+- Se agregó **servicio MySQL** completo con migraciones automáticas.
+- Se creó **factory pattern** para repositorios y servicios.
+- Se implementó **ServiceFactory** para gestión de dependencias.
+- Se añadió **Docker Compose** con MySQL 8.0 y configuración completa.
+- Se creó **script de utilidades Docker** (`docker-utils.sh`) para gestión fácil.
+- Se implementaron **configuraciones flexibles** (producción, testing, desarrollo).
+- Se agregó **documentación Docker** completa con guías de uso.
+- Se creó **sistema de backup y restauración** de base de datos.
+- Se implementaron **health checks** para MySQL y API.
+
+### Cambiado (Changed)
+- Se refactorizó **MigrationService** y **UsersService** para usar interfaces.
+- Se actualizó **arquitectura** para seguir principios SOLID.
+- Se mejoró **configuración** con variables de entorno específicas por entorno.
+- Se actualizó **README** con nuevas opciones de Docker.
+
+### Técnico (Technical)
+- Se crearon **interfaces de repositorio** (`TransactionRepository`, `UserRepository`).
+- Se implementó **RepositoryFactory** para creación de instancias.
+- Se añadió **MySQLTransactionRepository** y **MySQLUserRepository**.
+- Se creó **sistema de migraciones** con reintentos de conexión.
+- Se implementó **ServiceFactory** para inyección de dependencias.
+
 ## [1.1.2] - 2025-09-25
 
 ### Añadido (Added)
