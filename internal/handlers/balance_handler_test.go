@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"api-stori/internal/models"
+	"api-stori/internal/repositories"
 	"api-stori/internal/services"
 	"api-stori/tests/config"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -15,8 +17,8 @@ import (
 
 func TestBalanceHandler_GetUserBalance(t *testing.T) {
 	// Setup
-	db := services.NewMockDatabase()
-	usersService := services.NewUsersService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	usersService := services.NewUsersService(mockRepo)
 	handler := NewBalanceHandler(usersService)
 
 	// Add test data
@@ -28,7 +30,7 @@ func TestBalanceHandler_GetUserBalance(t *testing.T) {
 	}
 
 	for _, tx := range transactions {
-		db.SaveTransaction(tx)
+		mockRepo.Save(context.Background(), &tx)
 	}
 
 	// Test cases
@@ -104,8 +106,8 @@ func TestBalanceHandler_GetUserBalance(t *testing.T) {
 
 func TestBalanceHandler_GetUserBalanceWithDateRange(t *testing.T) {
 	// Setup
-	db := services.NewMockDatabase()
-	usersService := services.NewUsersService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	usersService := services.NewUsersService(mockRepo)
 	handler := NewBalanceHandler(usersService)
 
 	// Add test data with specific dates
@@ -118,7 +120,7 @@ func TestBalanceHandler_GetUserBalanceWithDateRange(t *testing.T) {
 	}
 
 	for _, tx := range transactions {
-		db.SaveTransaction(tx)
+		mockRepo.Save(context.Background(), &tx)
 	}
 
 	// Test with date range
@@ -129,7 +131,7 @@ func TestBalanceHandler_GetUserBalanceWithDateRange(t *testing.T) {
 
 	rr := httptest.NewRecorder()
 	router := mux.NewRouter()
-		router.HandleFunc(config.GetPathAPI()+"/users/{user_id}/balance", handler.GetUserBalance).Methods("GET")
+	router.HandleFunc(config.GetPathAPI()+"/users/{user_id}/balance", handler.GetUserBalance).Methods("GET")
 	router.ServeHTTP(rr, req)
 
 	if rr.Code != http.StatusOK {
@@ -153,8 +155,8 @@ func TestBalanceHandler_GetUserBalanceWithDateRange(t *testing.T) {
 
 func TestBalanceHandler_GetUserBalanceInvalidDateFormat(t *testing.T) {
 	// Setup
-	db := services.NewMockDatabase()
-	usersService := services.NewUsersService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	usersService := services.NewUsersService(mockRepo)
 	handler := NewBalanceHandler(usersService)
 
 	// Test with invalid date format
@@ -165,7 +167,7 @@ func TestBalanceHandler_GetUserBalanceInvalidDateFormat(t *testing.T) {
 
 	rr := httptest.NewRecorder()
 	router := mux.NewRouter()
-		router.HandleFunc(config.GetPathAPI()+"/users/{user_id}/balance", handler.GetUserBalance).Methods("GET")
+	router.HandleFunc(config.GetPathAPI()+"/users/{user_id}/balance", handler.GetUserBalance).Methods("GET")
 	router.ServeHTTP(rr, req)
 
 	if rr.Code != http.StatusBadRequest {
@@ -175,8 +177,8 @@ func TestBalanceHandler_GetUserBalanceInvalidDateFormat(t *testing.T) {
 
 func TestBalanceHandler_GetUserBalanceInvalidDateRange(t *testing.T) {
 	// Setup
-	db := services.NewMockDatabase()
-	usersService := services.NewUsersService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	usersService := services.NewUsersService(mockRepo)
 	handler := NewBalanceHandler(usersService)
 
 	// Test with invalid date range (from > to)
@@ -187,7 +189,7 @@ func TestBalanceHandler_GetUserBalanceInvalidDateRange(t *testing.T) {
 
 	rr := httptest.NewRecorder()
 	router := mux.NewRouter()
-		router.HandleFunc(config.GetPathAPI()+"/users/{user_id}/balance", handler.GetUserBalance).Methods("GET")
+	router.HandleFunc(config.GetPathAPI()+"/users/{user_id}/balance", handler.GetUserBalance).Methods("GET")
 	router.ServeHTTP(rr, req)
 
 	if rr.Code != http.StatusBadRequest {
@@ -197,8 +199,8 @@ func TestBalanceHandler_GetUserBalanceInvalidDateRange(t *testing.T) {
 
 func TestBalanceHandler_GetUserBalanceWithSpecialCharactersInURL(t *testing.T) {
 	// Setup
-	db := services.NewMockDatabase()
-	usersService := services.NewUsersService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	usersService := services.NewUsersService(mockRepo)
 	handler := NewBalanceHandler(usersService)
 
 	// Test with special characters in URL (this should fail gracefully)
@@ -209,7 +211,7 @@ func TestBalanceHandler_GetUserBalanceWithSpecialCharactersInURL(t *testing.T) {
 
 	rr := httptest.NewRecorder()
 	router := mux.NewRouter()
-		router.HandleFunc(config.GetPathAPI()+"/users/{user_id}/balance", handler.GetUserBalance).Methods("GET")
+	router.HandleFunc(config.GetPathAPI()+"/users/{user_id}/balance", handler.GetUserBalance).Methods("GET")
 	router.ServeHTTP(rr, req)
 
 	// Should still work because Gorilla Mux properly extracts the user_id parameter

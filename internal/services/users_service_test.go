@@ -2,13 +2,15 @@ package services
 
 import (
 	"api-stori/internal/models"
+	"api-stori/internal/repositories"
+	"context"
 	"testing"
 	"time"
 )
 
 func TestUsersService_GetUserBalance(t *testing.T) {
-	db := NewMockDatabase()
-	service := NewUsersService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	service := NewUsersService(mockRepo)
 
 	// Setup test data
 	baseTime := time.Date(2024, 1, 15, 12, 0, 0, 0, time.UTC)
@@ -20,7 +22,7 @@ func TestUsersService_GetUserBalance(t *testing.T) {
 	}
 
 	for _, tx := range transactions {
-		db.SaveTransaction(tx)
+		mockRepo.Save(context.Background(), &tx)
 	}
 
 	// Test getting balance for existing user
@@ -50,8 +52,8 @@ func TestUsersService_GetUserBalance(t *testing.T) {
 }
 
 func TestUsersService_GetUserBalanceWithDateRange(t *testing.T) {
-	db := NewMockDatabase()
-	service := NewUsersService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	service := NewUsersService(mockRepo)
 
 	// Setup test data with specific dates
 	baseTime := time.Date(2024, 1, 15, 12, 0, 0, 0, time.UTC)
@@ -63,7 +65,7 @@ func TestUsersService_GetUserBalanceWithDateRange(t *testing.T) {
 	}
 
 	for _, tx := range transactions {
-		db.SaveTransaction(tx)
+		mockRepo.Save(context.Background(), &tx)
 	}
 
 	// Test filtering by date range (Jan 16-17)

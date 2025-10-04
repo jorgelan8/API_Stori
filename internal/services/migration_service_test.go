@@ -2,13 +2,15 @@ package services
 
 import (
 	"api-stori/internal/models"
+	"api-stori/internal/repositories"
+	"context"
 	"strings"
 	"testing"
 )
 
 func TestMigrationService_ProcessCSV(t *testing.T) {
-	db := NewMockDatabase()
-	service := NewMigrationService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	service := NewMigrationService(mockRepo)
 	rs := service.GetReportService()
 	rs.SetForceMockMode(true)
 
@@ -44,7 +46,7 @@ func TestMigrationService_ProcessCSV(t *testing.T) {
 	}
 
 	// Verificar que las transacciones se guardaron en la base de datos
-	allTransactions := db.GetAllTransactions()
+	allTransactions, _ := mockRepo.GetAll(context.Background())
 	if len(allTransactions) != 3 {
 		t.Errorf("Expected 3 transactions in database, got %d", len(allTransactions))
 	}
@@ -69,8 +71,8 @@ func TestMigrationService_ProcessCSV(t *testing.T) {
 }
 
 func TestMigrationService_ProcessCSVWithErrors(t *testing.T) {
-	db := NewMockDatabase()
-	service := NewMigrationService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	service := NewMigrationService(mockRepo)
 	rs := service.GetReportService()
 	rs.SetForceMockMode(true)
 
@@ -102,15 +104,15 @@ func TestMigrationService_ProcessCSVWithErrors(t *testing.T) {
 	}
 
 	// Verificar que las transacciones exitosas se guardaron en la base de datos
-	allTransactions := db.GetAllTransactions()
+	allTransactions, _ := mockRepo.GetAll(context.Background())
 	if len(allTransactions) != 2 {
 		t.Errorf("Expected 2 transactions in database, got %d", len(allTransactions))
 	}
 }
 
 func TestMigrationService_ProcessCSVEmptyFile(t *testing.T) {
-	db := NewMockDatabase()
-	service := NewMigrationService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	service := NewMigrationService(mockRepo)
 	rs := service.GetReportService()
 	rs.SetForceMockMode(true)
 
@@ -125,8 +127,8 @@ func TestMigrationService_ProcessCSVEmptyFile(t *testing.T) {
 }
 
 func TestMigrationService_ProcessCSVInvalidHeader(t *testing.T) {
-	db := NewMockDatabase()
-	service := NewMigrationService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	service := NewMigrationService(mockRepo)
 	rs := service.GetReportService()
 	rs.SetForceMockMode(true)
 
@@ -142,8 +144,8 @@ func TestMigrationService_ProcessCSVInvalidHeader(t *testing.T) {
 }
 
 func TestMigrationService_ProcessCSVDifferentDateFormats(t *testing.T) {
-	db := NewMockDatabase()
-	service := NewMigrationService(db)
+	mockRepo := repositories.NewMockTransactionRepository()
+	service := NewMigrationService(mockRepo)
 	rs := service.GetReportService()
 	rs.SetForceMockMode(true)
 
