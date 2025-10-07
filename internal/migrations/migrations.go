@@ -14,8 +14,8 @@ func RunMigrations(db *sql.DB) error {
 
 	migrations := []Migration{
 		{
-			Name:        "create_transactions_table",
-			Description: "Create transactions table with indexes",
+			Name:        "create_user_transactions_table",
+			Description: "Create user_transactions table with indexes",
 			SQL:         createTransactionsTable,
 		},
 		{
@@ -48,7 +48,7 @@ type Migration struct {
 
 // createTransactionsTable SQL para crear la tabla de transacciones
 const createTransactionsTable = `
-CREATE TABLE IF NOT EXISTS transactions (
+CREATE TABLE IF NOT EXISTS user_transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
@@ -64,8 +64,8 @@ CREATE TABLE IF NOT EXISTS transactions (
 // createIndexes SQL para crear índices adicionales
 const createIndexes = `
 -- Índices adicionales para optimización
-CREATE INDEX IF NOT EXISTS idx_user_amount ON transactions (user_id, amount);
-CREATE INDEX IF NOT EXISTS idx_datetime_range ON transactions (datetime, user_id);
+CREATE INDEX IF NOT EXISTS idx_user_amount ON user_transactions (user_id, amount);
+CREATE INDEX IF NOT EXISTS idx_datetime_range ON user_transactions (datetime, user_id);
 `
 
 // CheckConnection verifica la conexión a la base de datos

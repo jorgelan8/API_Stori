@@ -2,14 +2,14 @@
 -- Este script se ejecuta automáticamente cuando se crea el contenedor MySQL
 
 -- Crear la base de datos si no existe (aunque ya se crea automáticamente)
-CREATE DATABASE IF NOT EXISTS api_stori CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS stori_example CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Usar la base de datos
-USE api_stori;
+USE stori_example;
 
 -- Crear tabla de transacciones (las migraciones se ejecutarán automáticamente desde la aplicación)
 -- Esta tabla se crea aquí como respaldo, pero la aplicación maneja las migraciones
-CREATE TABLE IF NOT EXISTS transactions (
+CREATE TABLE IF NOT EXISTS user_transaction (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     amount DECIMAL(10,2) NOT NULL,

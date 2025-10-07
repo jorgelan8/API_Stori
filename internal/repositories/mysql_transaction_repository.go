@@ -44,11 +44,11 @@ func NewMySQLTransactionRepository(config config.MySQLConfig) (*MySQLTransaction
 		return nil, fmt.Errorf("database connection failed: %v", err)
 	}
 
-	// Ejecutar migraciones
-	if err := migrations.RunMigrations(db); err != nil {
-		db.Close()
-		return nil, fmt.Errorf("migrations failed: %v", err)
-	}
+	// Ejecutar migraciones, no es necesario este control se ejecuta manualmente
+	// if err := migrations.RunMigrations(db); err != nil {
+	// 	db.Close()
+	// 	return nil, fmt.Errorf("migrations failed: %v", err)
+	// }
 
 	log.Println("MySQL transaction repository initialized successfully")
 
@@ -61,7 +61,7 @@ func (r *MySQLTransactionRepository) Save(ctx context.Context, transaction *mode
 		return nil, fmt.Errorf("transaction cannot be nil")
 	}
 
-	query := `INSERT INTO transactions (user_id, amount, datetime) VALUES (?, ?, ?)`
+	query := `INSERT INTO user_transactions (user_id, amount, datetime) VALUES (?, ?, ?)`
 	result, err := r.db.ExecContext(ctx, query, transaction.UserID, transaction.Amount, transaction.DateTime)
 	if err != nil {
 		return nil, fmt.Errorf("failed to save transaction: %v", err)
@@ -81,7 +81,7 @@ func (r *MySQLTransactionRepository) Save(ctx context.Context, transaction *mode
 
 // GetByID obtiene una transacción por su ID desde MySQL
 func (r *MySQLTransactionRepository) GetByID(ctx context.Context, id int) (*models.UserTransaction, error) {
-	query := `SELECT id, user_id, amount, datetime FROM transactions WHERE id = ?`
+	query := `SELECT id, user_id, amount, datetime FROM user_transactions WHERE id = ?`
 	row := r.db.QueryRowContext(ctx, query, id)
 
 	var transaction models.UserTransaction
@@ -98,7 +98,7 @@ func (r *MySQLTransactionRepository) GetByID(ctx context.Context, id int) (*mode
 
 // GetByUserID obtiene todas las transacciones de un usuario específico desde MySQL
 func (r *MySQLTransactionRepository) GetByUserID(ctx context.Context, userID int) ([]models.UserTransaction, error) {
-	query := `SELECT id, user_id, amount, datetime FROM transactions WHERE user_id = ? ORDER BY datetime DESC`
+	query := `SELECT id, user_id, amount, datetime FROM user_transactions WHERE user_id = ? ORDER BY datetime DESC`
 	rows, err := r.db.QueryContext(ctx, query, userID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get transactions by user ID: %v", err)
@@ -123,7 +123,7 @@ func (r *MySQLTransactionRepository) GetByUserID(ctx context.Context, userID int
 
 // GetByUserIDWithDateRange obtiene transacciones de un usuario filtradas por rango de fechas desde MySQL
 func (r *MySQLTransactionRepository) GetByUserIDWithDateRange(ctx context.Context, userID int, fromDate, toDate *time.Time) ([]models.UserTransaction, error) {
-	query := `SELECT id, user_id, amount, datetime FROM transactions WHERE user_id = ?`
+	query := `SELECT id, user_id, amount, datetime FROM user_transactions WHERE user_id = ?`
 	args := []interface{}{userID}
 
 	if fromDate != nil {
@@ -162,7 +162,7 @@ func (r *MySQLTransactionRepository) GetByUserIDWithDateRange(ctx context.Contex
 
 // GetAll obtiene todas las transacciones desde MySQL
 func (r *MySQLTransactionRepository) GetAll(ctx context.Context) ([]models.UserTransaction, error) {
-	query := `SELECT id, user_id, amount, datetime FROM transactions ORDER BY datetime DESC`
+	query := `SELECT id, user_id, amount, datetime FROM user_transactions ORDER BY datetime DESC`
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all transactions: %v", err)
@@ -187,7 +187,7 @@ func (r *MySQLTransactionRepository) GetAll(ctx context.Context) ([]models.UserT
 
 // Count retorna el número total de transacciones desde MySQL
 func (r *MySQLTransactionRepository) Count(ctx context.Context) (int, error) {
-	query := `SELECT COUNT(*) FROM transactions`
+	query := `SELECT COUNT(*) FROM user_transaction`
 	var count int
 	err := r.db.QueryRowContext(ctx, query).Scan(&count)
 	if err != nil {
@@ -198,7 +198,7 @@ func (r *MySQLTransactionRepository) Count(ctx context.Context) (int, error) {
 
 // Clear limpia todas las transacciones desde MySQL
 func (r *MySQLTransactionRepository) Clear(ctx context.Context) error {
-	query := `DELETE FROM transactions`
+	query := `DELETE FROM user_transaction`
 	_, err := r.db.ExecContext(ctx, query)
 	if err != nil {
 		return fmt.Errorf("failed to clear transactions: %v", err)
