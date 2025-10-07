@@ -13,16 +13,6 @@ services:
     environment:
       - PORT=8080
       - HOST=0.0.0.0
-      # Database Configuration - Mock Mode
-      - DB_TYPE=mock
-      - DB_HOST=localhost
-      - DB_PORT=3306
-      - DB_NAME=api_stori_test
-      - DB_USER=test_user
-      - DB_PASSWORD=test_password
-      - DB_CHARSET=utf8mb4
-      - DB_MAX_CONNS=10
-      - DB_MAX_IDLE=5
     volumes:
       # Mount example CSV for easy testing
       - ./examples:/app/examples:ro
